@@ -1,29 +1,34 @@
+
 package com.gestao.estoque.service;
 
-import java.util.List;
+import com.gestao.estoque.model.Produto;
+import com.gestao.estoque.model.Categoria;
+import com.gestao.estoque.repository.ProdutoRepository;
+import com.gestao.estoque.repository.CategoriaRepository;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
-import com.gestao.estoque.model.Produto;
-import com.gestao.estoque.repository.ProdutoRepository;
+import java.util.List;
 
 @Service
 public class ProdutoService {
 
     private final ProdutoRepository produtoRepository;
+    private final CategoriaRepository categoriaRepository;
 
-    public ProdutoService(ProdutoRepository produtoRepository) {
+    public ProdutoService(
+            ProdutoRepository produtoRepository,
+            CategoriaRepository categoriaRepository) {
         this.produtoRepository = produtoRepository;
+        this.categoriaRepository = categoriaRepository;
     }
 
-    // Listar todos os produtos
     public List<Produto> listarTodos() {
         return produtoRepository.findAll();
     }
 
-    // Buscar produto por ID
     public Produto buscarPorId(Long id) {
         return produtoRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(
@@ -32,33 +37,54 @@ public class ProdutoService {
                 ));
     }
 
-    // Cadastrar produto
     public Produto cadastrar(Produto produto) {
-    verificarCodigoDuplicado(produto.getCodigo());
-    return produtoRepository.save(produto);
-}
+        verificarCodigoDuplicado(produto.getCodigo());
 
-    // Atualizar produto
-    public Produto atualizar(Long id, Produto dadosAtualizados) {
-
-        Produto produto = buscarPorId(id);
-
-        produto.setNome(dadosAtualizados.getNome());
-        produto.setPreco(dadosAtualizados.getPreco());
-        produto.setQuantidadeEstoque(dadosAtualizados.getQuantidadeEstoque());
-        produto.setCategoria(dadosAtualizados.getCategoria());
-        produto.setCodigo(dadosAtualizados.getCodigo());
+        Categoria categoria = buscarCategoria(produto.getCategoria().getId());
+        produto.setCategoria(categoria);
 
         return produtoRepository.save(produto);
     }
 
-    // Excluir produto
+    public Produto atualizar(Long id, Produto dadosAtualizados) {
+        Produto produto = buscarPorId(id);
+
+        verificarCodigoDuplicadoNaAtualizacao(
+                dadosAtualizados.getCodigo(), id);
+
+        Categoria categoria = buscarCategoria(
+                dadosAtualizados.getCategoria().getId());
+
+        produto.setCodigo(dadosAtualizados.getCodigo());
+        produto.setNome(dadosAtualizados.getNome());
+        produto.setPreco(dadosAtualizados.getPreco());
+        produto.setQuantidadeEstoque(
+                dadosAtualizados.getQuantidadeEstoque());
+        produto.setCategoria(categoria);
+
+        return produtoRepository.save(produto);
+    }
+
     public void excluir(Long id) {
         Produto produto = buscarPorId(id);
         produtoRepository.delete(produto);
     }
 
-    // Verificar se o código já está cadastrado
+    private Categoria buscarCategoria(Long id) {
+        if (id == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "A categoria é obrigatória"
+            );
+        }
+
+        return categoriaRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Categoria não encontrada"
+                ));
+    }
+
     private void verificarCodigoDuplicado(String codigo) {
         if (produtoRepository.existsByCodigo(codigo)) {
             throw new ResponseStatusException(
@@ -67,13 +93,14 @@ public class ProdutoService {
             );
         }
     }
-    // Verificar código duplicado durante a atualização
-    private void verificarCodigoDuplicadoNaAtualizacao(String codigo, Long id) {
-    if (produtoRepository.existsByCodigoAndIdNot(codigo, id)) {
-        throw new ResponseStatusException(
-                HttpStatus.CONFLICT,
-                "Já existe outro produto cadastrado com esse código"
-        );
+
+    private void verificarCodigoDuplicadoNaAtualizacao(
+            String codigo, Long id) {
+        if (produtoRepository.existsByCodigoAndIdNot(codigo, id)) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Já existe outro produto cadastrado com esse código"
+            );
+        }
     }
-}
 }

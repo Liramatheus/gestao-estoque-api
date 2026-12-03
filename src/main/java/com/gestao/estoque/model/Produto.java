@@ -1,9 +1,25 @@
 package com.gestao.estoque.model;
 
-import jakarta.persistence.*;
-import jakarta.validation.constraints.*;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+
+import jakarta.persistence.Access;
+import jakarta.persistence.AccessType;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.PrePersist;
+import jakarta.persistence.Table;
+import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.Digits;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 
 @Entity
 @Table(name = "produtos")
@@ -35,9 +51,9 @@ public class Produto {
     @Column(nullable = false)
     private Integer quantidadeEstoque;
 
-    @Size(max = 50, message = "A categoria deve ter no máximo 50 caracteres")
-    @Column(length = 50)
-    private String categoria;
+    @ManyToOne
+    @JoinColumn(name = "categoria_id", nullable = false)
+    private Categoria categoria;
 
     @Column(nullable = false, updatable = false)
     private LocalDateTime dataCriacao;
@@ -80,13 +96,14 @@ public class Produto {
         this.quantidadeEstoque = quantidadeEstoque;
     }
 
-    public String getCategoria() {
-        return categoria;
+    public Categoria getCategoria() {
+    return categoria;
     }
 
-    public void setCategoria(String categoria) {
-        this.categoria = categoria;
+    public void setCategoria(Categoria categoria) {
+    this.categoria = categoria;
     }
+
 
     public LocalDateTime getDataCriacao() {
         return dataCriacao;
