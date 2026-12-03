@@ -38,19 +38,32 @@ A entidade possui os seguintes campos:
 
 ## Como executar o projeto
 
-1. Abra o terminal na pasta principal do projeto.
-2. Execute o comando:
+### Backend
 
-```bash
+1. Abra a pasta raiz do projeto no VS Code.
+2. No terminal, acesse a pasta do backend:
+
+```powershell
+cd backend
+```
+
+3. Execute a aplicação:
+
+```powershell
 .\mvnw.cmd spring-boot:run
 ```
 
-3. Aguarde a aplicação iniciar.
-4. A API estará disponível em:
+A API estará disponível em `http://localhost:8080`.
 
-```text
-http://localhost:8080
-```
+### Frontend
+
+1. Abra a pasta `frontend`.
+2. Execute o arquivo `index.html` utilizando a extensão Live Server do VS Code.
+3. A interface será disponibilizada no navegador.
+
+### Persistência
+
+O banco de dados H2 utiliza armazenamento em arquivo, localizado em `backend/data`, permitindo manter os registros mesmo após reiniciar a aplicação.
 
 ## Endpoints disponíveis
 
@@ -150,6 +163,68 @@ O relacionamento é do tipo Many-to-One: vários produtos podem pertencer a uma 
 | GET | `/api/categorias` | Listar categorias |
 | GET | `/api/categorias/{id}` | Buscar categoria |
 | POST | `/api/categorias` | Cadastrar categoria |
+
+### Exemplos de JSON
+
+#### Cadastro de categoria
+
+**Requisição — POST `/api/categorias`**
+
+```json
+{
+  "nome": "Periféricos"
+}
+```
+
+**Resposta — HTTP 201 Created**
+
+```json
+{
+  "id": 1,
+  "nome": "Periféricos"
+}
+```
+
+#### Cadastro de produto
+
+**Requisição — POST `/api/produtos`**
+
+```json
+{
+  "codigo": "PROD001",
+  "nome": "Mouse Logitech",
+  "preco": 150.00,
+  "quantidadeEstoque": 20,
+  "categoria": {
+    "id": 1
+  }
+}
+```
+
+**Resposta — HTTP 201 Created**
+
+```json
+{
+  "id": 1,
+  "codigo": "PROD001",
+  "nome": "Mouse Logitech",
+  "preco": 150.00,
+  "quantidadeEstoque": 20,
+  "categoria": {
+    "id": 1,
+    "nome": "Periféricos"
+  },
+  "dataCriacao": "2026-12-03T15:43:44"
+}
+```
+
+#### Consulta de produtos
+
+**Requisição — GET `/api/produtos`**
+
+**Resposta — HTTP 200 OK**
+
+Retorna uma lista de produtos, incluindo os dados da categoria relacionada.
 
 ### Como executar o projeto
 

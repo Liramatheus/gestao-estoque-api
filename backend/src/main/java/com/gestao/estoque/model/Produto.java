@@ -51,6 +51,7 @@ public class Produto {
     @Column(nullable = false)
     private Integer quantidadeEstoque;
 
+    @NotNull(message = "A categoria é obrigatória")
     @ManyToOne
     @JoinColumn(name = "categoria_id", nullable = false)
     private Categoria categoria;

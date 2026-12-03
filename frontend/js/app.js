@@ -198,3 +198,15 @@ async function excluirProduto(id) {
         console.error(erro);
     }
 }
+
+// Cancelar edição do produto
+document.getElementById("botaoCancelar").addEventListener("click", function() {
+
+    document.getElementById("formProduto").reset();
+    document.getElementById("produtoId").value = "";
+
+    document.getElementById("tituloFormulario").textContent = "Cadastrar produto";
+    document.getElementById("botaoSalvar").textContent = "Salvar produto";
+    document.getElementById("botaoCancelar").hidden = true;
+
+});
